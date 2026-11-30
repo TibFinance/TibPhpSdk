@@ -116,8 +116,10 @@ class TibCrypto
         $client_key = random_bytes(16);
 
         // ***** Step 3: Generate a client-side asymmetric key *****
-        // On-demand generation with phpseclib
-        $privateKey = RSA::createKey(512);
+        // On-demand generation with phpseclib. At 1024 bits the PEM text, after the 16-byte client
+        // half, fits in one block of the server's RSA-3072 key (292 of 373 bytes); a 1536-bit key
+        // would not (382).
+        $privateKey = RSA::createKey(1024);
         $privateKey->withPadding(RSA::ENCRYPTION_PKCS1);
         $rsa_public_key = $privateKey->getPublicKey();
         $localPublicKey = $rsa_public_key;
